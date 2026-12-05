@@ -15,7 +15,8 @@ public class App {
         System.out.println("4. Update Student");
         System.out.println("5. Delete Student");
         System.out.println("6. Search Student By Name");
-        System.out.println("7. Exit");
+        System.out.println("7. Search Student By Course");
+        System.out.println("8. Exit");
         System.out.print("Enter your choice: ");
     }
 
@@ -33,7 +34,7 @@ public class App {
             displayMenu();
             try {
                 choice = getMenuChoice(sc);
-                if (choice < 1 || choice > 7) {
+                if (choice < 1 || choice > 8) {
                     System.out.println("Invalid choice! Please select between 1 and 7.");
                 } else {
 
@@ -208,8 +209,29 @@ public class App {
                             break;
 
                         }
+                        case 7: {
+                            System.out.print("Enter Course Name to search: ");
+                            String course = sc.nextLine();
 
-                        case 7:
+                            try {
+                                List<Student> students = dao.getStudentsByCourse(course);
+
+                                if (students.isEmpty()) {
+                                    System.out.println("No students found for this course!");
+                                } else {
+                                    System.out.println("Students found:");
+                                    for (Student student : students) {
+                                        System.out.println(student);
+                                    }
+                                }
+
+                            } catch (SQLException e) {
+                                handleDatabaseError(e);
+                            }
+                            break;
+                        }
+
+                        case 8:
                             System.out.println("Thank You!");
                             break;
 
@@ -225,7 +247,7 @@ public class App {
             }
         }
 
-        while (choice != 7);
+        while (choice != 8);
 
         sc.close();
     }

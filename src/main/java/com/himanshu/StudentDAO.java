@@ -1,3 +1,4 @@
+
 package com.himanshu;
 
 import java.sql.Connection;
@@ -8,131 +9,142 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StudentDAO {
+
     public boolean addStudent(Student student) throws SQLException {
-        try (Connection con = DBConnection.getConnection()) {
+        String sql = "INSERT INTO students (name, course) VALUES (?, ?)";
 
-            String sql = "INSERT INTO students (name, course) VALUES (?, ?);";
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setString(1, student.getName());
-                ps.setString(2, student.getCourse());
-                int rows = ps.executeUpdate();
-                return rows > 0;
+            ps.setString(1, student.getName());
+            ps.setString(2, student.getCourse());
 
-            }
-        } 
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        }
     }
 
-   public List<Student> getAllStudents() throws SQLException {
+    public List<Student> getAllStudents() throws SQLException {
         List<Student> students = new ArrayList<>();
 
-        try (Connection con = DBConnection.getConnection()) {
+        String sql = "SELECT id, name, course FROM students";
 
-            String sql1 = "SELECT * FROM students";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-            try (PreparedStatement ps = con.prepareStatement(sql1);
-                    ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Student student = new Student(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getString("course")
+                );
 
-                while (rs.next()) {
-                    Student student = new Student(
-                            rs.getInt("id"),
-                            rs.getString("name"),
-                            rs.getString("course"));
-
-                    students.add(student);
-                }
+                students.add(student);
             }
+        }
 
-        } 
         return students;
-
     }
 
     public Student getStudentById(int id) throws SQLException {
+        String sql = "SELECT id, name, course FROM students WHERE id = ?";
 
-        try (Connection con = DBConnection.getConnection()) {
-    
-            String sql1 = "Select * FROM students WHERE id=?";
-            try (PreparedStatement ps = con.prepareStatement(sql1)) {
-                ps.setInt(1, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-                        Student student = new Student(
-                                rs.getInt("id"),
-                                rs.getString("name"),
-                                rs.getString("course"));
-                        return student;
-                    } else {
-                        return null;
-                    }
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Student(
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getString("course")
+                    );
                 }
-
             }
+        }
 
-        } 
-
+        return null;
     }
 
     public boolean updateStudent(Student student) throws SQLException {
-        try (Connection con = DBConnection.getConnection()) {
+        String sql = "UPDATE students SET name = ?, course = ? WHERE id = ?";
 
-            String sql = "UPDATE students SET name=?,course=? WHERE id=?";
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setString(1, student.getName());
-                ps.setString(2, student.getCourse());
-                ps.setInt(3, student.getId());
-                int rows = ps.executeUpdate();
-                return rows > 0;
+            ps.setString(1, student.getName());
+            ps.setString(2, student.getCourse());
+            ps.setInt(3, student.getId());
 
-            }
-        } 
-
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        }
     }
 
     public boolean deleteStudent(int id) throws SQLException {
-        try (Connection con = DBConnection.getConnection()) {
-           
-            String sql1 = "DELETE FROM students WHERE id=?";
-            try (PreparedStatement ps = con.prepareStatement(sql1)) {
-                ps.setInt(1, id);
-                int row = ps.executeUpdate();
-                return row > 0;
+        String sql = "DELETE FROM students WHERE id = ?";
 
-            }
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            int rows = ps.executeUpdate();
+            return rows > 0;
         }
     }
 
     public List<Student> getStudentsByName(String name) throws SQLException {
-
         List<Student> students = new ArrayList<>();
 
-        try (Connection con = DBConnection.getConnection()) {
+        String sql = "SELECT id, name, course FROM students WHERE name LIKE ?";
 
-            String sql = "SELECT * FROM students WHERE name LIKE ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, "%" + name + "%");
 
-                ps.setString(1, "%" + name + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Student student = new Student(
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getString("course")
+                    );
 
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    while (rs.next()) {
-
-                        Student student = new Student(
-                                rs.getInt("id"),
-                                rs.getString("name"),
-                                rs.getString("course"));
-
-                        students.add(student);
-                    }
+                    students.add(student);
                 }
-
             }
-
-        } 
+        }
 
         return students;
     }
+    public List<Student> getStudentsByCourse(String course) throws SQLException {
+    List<Student> students = new ArrayList<>();
+
+    String sql = "SELECT id, name, course FROM students WHERE course LIKE ?";
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, "%" + course + "%");
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Student student = new Student(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getString("course")
+                );
+
+                students.add(student);
+            }
+        }
+    }
+
+    return students;
+}
 }
