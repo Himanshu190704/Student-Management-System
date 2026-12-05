@@ -35,7 +35,7 @@ public class App {
             try {
                 choice = getMenuChoice(sc);
                 if (choice < 1 || choice > 8) {
-                    System.out.println("Invalid choice! Please select between 1 and 7.");
+                    System.out.println("Invalid choice! Please select between 1 and 8.");
                 } else {
 
                     switch (choice) {
@@ -185,7 +185,7 @@ public class App {
 
                         case 6: {
                             System.out.print("Enter Student Name :");
-                            String name = sc.nextLine();
+                            String name = sc.nextLine().trim();
 
                             if (name.isBlank()) {
                                 System.out.println("Student Name shouldn't be Blank");
@@ -211,8 +211,12 @@ public class App {
                         }
                         case 7: {
                             System.out.print("Enter Course Name to search: ");
-                            String course = sc.nextLine();
+                            String course = sc.nextLine().trim();
 
+                            if (course.isBlank()) {
+                                System.out.println("Course name cannot be blank!");
+                                break;
+                            }
                             try {
                                 List<Student> students = dao.getStudentsByCourse(course);
 
@@ -313,23 +317,18 @@ public class App {
     }
 
     private static String validateName(String name, Scanner sc) {
-
-        while (!name.matches("[a-zA-Z '-]+")) {
+        while (name.isBlank() || !name.matches("[a-zA-Z '-]+")) {
             System.out.print("Invalid name! Enter again: ");
-            name = sc.nextLine();
+            name = sc.nextLine().trim();
         }
-
         return name;
     }
 
     private static String validateCourse(String course, Scanner sc) {
-
-        while (!course.matches("[a-zA-Z0-9 .]+")) {
+        while (course.isBlank() || !course.matches("[a-zA-Z0-9 .]+")) {
             System.out.print("Invalid course! Enter again: ");
-            course = sc.nextLine();
+            course = sc.nextLine().trim();
         }
-
         return course;
     }
-
 }

@@ -52,12 +52,3 @@ public class Student {
    }
 }
 
-// public static void main(String[] args) {
-
-// Student s1 = new Student(1, "Rahul", "MCA");
-// Student s2 = new Student(2, "Aman", "BCA");
-// System.out.println(s1.getName());
-// s1.setName("Rohit");
-// System.out.println(s1.getName());
-
-// }
